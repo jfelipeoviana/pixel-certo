@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Pixels de granadas de CS2 separados por mapa e lugar, com o tempo exato na videoaula.">
+<title>Pixel Certo: pixels de granadas de CS2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@600;800&family=Saira:wght@400;500;600&display=swap">
+<style>
+/* Cada mapa tem a sua luz: --luz e a cor viva, --fundo e a mesma cor quase apagada. */
+:root{
+  --luz:#f3b562; --fundo:#24180e;
+  --claro:#f6f1ea; --suave:#c9bfb4;
+  --titulo:"Saira Extra Condensed","Arial Narrow",sans-serif;
+  --texto:Saira,"Segoe UI",Roboto,sans-serif;
+}
+[data-mapa=mirage]{--luz:#f3b562;--fundo:#2a1b0f}
+[data-mapa=inferno]{--luz:#ff8b62;--fundo:#2d120d}
+[data-mapa=dust2]{--luz:#f4d984;--fundo:#29220f}
+[data-mapa=nuke]{--luz:#7cc4ff;--fundo:#0c2136}
+[data-mapa=ancient]{--luz:#86dba0;--fundo:#10281a}
+[data-mapa=anubis]{--luz:#62dad6;--fundo:#08282b}
+[data-mapa=cache]{--luz:#cbe06f;--fundo:#1f270e}
+[data-mapa=basico]{--luz:#cfdce2;--fundo:#1b252b}
+*{box-sizing:border-box}
+html{background:var(--fundo);scrollbar-color:var(--luz) transparent}
+body{margin:0;min-height:100vh;color:var(--claro);font:400 16px/1.5 var(--texto);background:var(--fundo);transition:background-color .5s;position:relative;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--luz);outline-offset:3px}
+[hidden]{display:none!important}
+.largura{max-width:1400px;margin:0 auto;padding:0 28px;position:relative}
+
+/* A fumaca do topo: a cor do mapa por tras e a smoke abrindo na frente dela. */
+.fumaca{position:absolute;inset:0 0 auto;height:760px;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.fumaca::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(70% 90% at 78% 0,color-mix(in srgb,var(--luz) 88%,transparent),transparent 76%),
+  radial-gradient(50% 70% at 12% 10%,color-mix(in srgb,var(--luz) 38%,transparent),transparent 72%)}
+.fumaca i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(250,250,247,.62),rgba(240,240,236,.3) 50%,transparent);animation:deriva 46s ease-in-out infinite alternate}
+.fumaca i:nth-child(1){width:620px;height:430px;right:2%;top:-60px}
+.fumaca i:nth-child(2){width:480px;height:360px;right:26%;top:-120px;animation-duration:58s;animation-direction:alternate-reverse}
+.fumaca i:nth-child(3){width:560px;height:380px;right:-10%;top:130px;animation-duration:52s}
+.fumaca i:nth-child(4){width:400px;height:280px;right:17%;top:110px;animation-duration:39s;animation-direction:alternate-reverse}
+@keyframes deriva{from{transform:translate(-30px,8px) scale(1)}to{transform:translate(46px,-14px) scale(1.16)}}
+
+.topo{display:flex;align-items:center;gap:16px 36px;flex-wrap:wrap;padding-top:20px;padding-bottom:20px}
+.marca{font:800 30px/1 var(--titulo);text-decoration:none;white-space:nowrap}
+.mapas{display:flex;gap:2px;flex-wrap:wrap;margin-right:auto;padding:4px;border-radius:25px;background:rgba(0,0,0,.5)}
+.mapas button{min-height:42px;padding:0 13px;border:0;border-radius:21px;background:transparent;font-weight:500;white-space:nowrap;transition:background-color .15s}
+.mapas button:hover{background:rgba(255,255,255,.13)}
+.mapas button[aria-pressed=true]{background:var(--claro);color:#17191a;font-weight:600}
+.busca{width:250px}
+.busca input{width:100%;height:42px;padding:0 18px;border:1px solid rgba(255,255,255,.38);border-radius:21px;background:rgba(0,0,0,.5)}
+.busca input::placeholder{color:#e2dcd4;opacity:1}
+
+.abertura{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 48px;flex-wrap:wrap;padding-top:34px;padding-bottom:30px}
+.abertura h1{margin:0;font:800 clamp(76px,12vw,168px)/.8 var(--titulo);letter-spacing:-.015em}
+.abertura p{margin:20px 0 0;font-size:18px}
+.tipos{display:flex;gap:10px;flex-wrap:wrap}
+.tipos button{width:92px;padding:12px 6px 10px;border:0;border-radius:14px;background:rgba(0,0,0,.58);display:grid;justify-items:center;gap:4px;transition:transform .15s,background-color .15s}
+.tipos button:hover:not(:disabled){transform:translateY(-3px)}
+.tipos button:disabled{opacity:.4;cursor:default}
+.tipos svg{width:34px;height:44px}
+.tipos b{font-weight:600;font-size:15px;line-height:1.2}
+.tipos span{font-size:14px;color:var(--suave)}
+.tipos button[aria-pressed=true]{background:var(--luz);color:#17191a}
+.tipos button[aria-pressed=true] span{color:#17191a}
+
+.palco{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:26px;align-items:start}
+.tela{width:100%;aspect-ratio:16/9;min-height:200px;background:#000;box-shadow:0 26px 70px rgba(0,0,0,.5)}
+.tela iframe{display:block;width:100%;height:100%;border:0}
+.agora{display:flex;justify-content:space-between;align-items:flex-start;gap:14px 28px;margin-top:20px}
+.agora h2{margin:0;font:800 42px/1 var(--titulo);text-wrap:balance}
+.agora p{margin:8px 0 0;color:var(--suave)}
+.agora p a{color:var(--claro)}
+.aviso{color:var(--luz)!important}
+.comandos{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.comandos button{min-height:44px;padding:0 17px;border:0;border-radius:22px;background:rgba(255,255,255,.12);font-weight:500}
+.comandos button:hover{background:rgba(255,255,255,.2)}
+.comandos button[aria-pressed=true]{background:var(--luz);color:#17191a}
+.comandos .feito{margin-left:auto}
+
+/* Passo a passo: a linha do tempo mostra quando cada botao entra e onde a granada sai da mao. */
+.passo{margin-top:26px;padding:22px 24px 24px;border-radius:16px;background:rgba(0,0,0,.44)}
+.passo h3{margin:0;font:800 32px/1.1 var(--titulo)}
+.fatos{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 26px}
+.fatos li{display:flex;align-items:center;gap:9px;font-weight:600}
+.fatos svg{width:26px;height:34px;flex:none}
+.fatos .nao{color:var(--suave);font-weight:500}
+.tempo{position:relative;margin:20px 0 0;padding:30px 0 0;display:grid;gap:8px}
+.trilha{display:grid;grid-template-columns:112px 1fr;align-items:center;gap:12px}
+.trilha b{justify-self:start;min-width:44px;padding:5px 11px;border-radius:7px;background:var(--claro);color:#17191a;text-align:center;font-size:14px;line-height:1.3;font-weight:600;box-shadow:0 3px 0 rgba(255,255,255,.34)}
+.trilha span{position:relative;height:26px;border-radius:6px;background:rgba(255,255,255,.09)}
+.trilha i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--luz)}
+.solta{position:absolute;top:0;bottom:0;left:calc(124px + (100% - 124px)*.72);width:3px;margin-left:-1px;background:var(--claro);pointer-events:none}
+.solta::before{content:"Solta aqui";position:absolute;top:0;right:10px;white-space:nowrap;font-size:14.5px;font-weight:600}
+.passos{list-style:none;counter-reset:n;margin:22px 0 0;padding:0;display:grid;gap:16px}
+.passos li{counter-increment:n;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+.passos li::before{content:counter(n);font:800 34px/1 var(--titulo);color:var(--luz)}
+.passos strong{display:block;font-weight:600}
+.passos p{margin:0;max-width:62ch}
+.passos button,.sem button{min-height:42px;padding:0 16px;border:0;border-radius:21px;background:var(--luz);color:#17191a;font-weight:600;white-space:nowrap}
+.passos button:hover,.sem button:hover{filter:brightness(1.12)}
+.sem{margin:10px 0 0;max-width:62ch}
+.sem button{display:block;margin-top:14px}
+.mapas .pt{box-shadow:inset 0 0 0 2px var(--luz)}
+
+.prints{margin-top:30px}
+.prints h3,.aulas h3{margin:0 0 4px;font:800 28px/1.1 var(--titulo)}
+.prints>p,.aulas>p{margin:0 0 14px;color:var(--suave);max-width:68ch}
+.quadros{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.quadro{position:relative;margin:0}
+.quadro>button{display:block;width:100%;aspect-ratio:16/9;padding:0;border-radius:10px;overflow:hidden;border:2px dashed rgba(255,255,255,.34);background:rgba(0,0,0,.24);color:var(--suave)}
+.quadro>button.cheio{border:0;cursor:zoom-in}
+.quadro>button.alvo{border-color:var(--luz);color:var(--claro)}
+.quadro img{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.quadro svg{width:52px;height:52px;display:block;margin:0 auto 6px;opacity:.85}
+.quadro figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-weight:500}
+.quadro figcaption button{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;color:var(--suave)}
+#recado{min-height:24px;margin:8px 0 0;color:var(--luz)}
+
+.lista{background:rgba(0,0,0,.44);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;max-height:min(860px,calc(100vh - 32px));position:sticky;top:16px}
+.lista header{padding:16px 18px 12px}
+.lista h2{margin:0;font:800 28px/1.1 var(--titulo)}
+.escolhas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.escolhas select{width:100%;height:42px;padding:0 10px;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:var(--fundo);text-overflow:ellipsis}
+.rolagem{overflow:auto;overscroll-behavior:contain;padding:0 8px 12px;scrollbar-width:thin}
+.rolagem h3{position:sticky;top:0;z-index:1;margin:0;padding:10px 10px 6px;font-size:15px;font-weight:600;color:var(--luz);background:color-mix(in srgb,var(--fundo) 62%,#000)}
+.rolagem ol{list-style:none;margin:0 0 8px;padding:0}
+.pixel{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:54px;padding:7px 10px;border:0;border-radius:10px;background:none;text-align:left}
+.pixel:hover{background:rgba(255,255,255,.09)}
+.pixel:focus-visible{outline-offset:-3px}
+.pixel svg{width:24px;height:31px}
+.pixel strong{display:block;font-weight:500;line-height:1.3}
+.pixel small{display:block;font-size:13.5px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pixel time{font-variant-numeric:tabular-nums;font-weight:600}
+.pixel .ok{display:block;font-size:13px;color:var(--luz);text-align:right}
+.pixel[aria-current=true]{background:var(--luz);color:#17191a}
+.pixel[aria-current=true] small,.pixel[aria-current=true] .ok{color:#17191a}
+.vazio{padding:6px 18px 22px}
+.vazio button{min-height:42px;padding:0 17px;border:0;border-radius:21px;background:var(--luz);color:#17191a;font-weight:600}
+
+.aulas{margin-top:52px}
+.fita{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px 16px;margin-top:16px}
+.fita button{border:0;padding:0;background:none;text-align:left;display:block}
+.fita img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:rgba(0,0,0,.4);transition:transform .2s}
+.fita button:hover img{transform:scale(1.025)}
+.fita button[aria-pressed=true] img{outline:4px solid var(--luz);outline-offset:3px}
+.fita strong{display:block;margin-top:10px;font-weight:600;line-height:1.3}
+.fita span{display:block;font-size:14.5px;color:var(--suave);margin-top:2px}
+
+footer{margin-top:64px;padding:32px 0 48px;background:rgba(0,0,0,.34);color:var(--suave);font-size:15px}
+footer p{max-width:82ch;margin:0 0 12px}
+footer h2{margin:20px 0 6px;font-size:16px;font-weight:600;color:var(--claro)}
+dialog{border:0;padding:0;background:none;max-width:96vw;max-height:96vh}
+dialog img{display:block;max-width:96vw;max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.86)}
+
+@media (max-width:1240px){.mapas{order:3}.busca{margin-left:auto}}
+@media (max-width:1060px){
+  .palco{grid-template-columns:minmax(0,1fr)}
+  .lista{position:static;max-height:620px}
+}
+@media (max-width:640px){
+  .largura{padding:0 16px}
+  .topo{gap:12px;padding-top:14px;padding-bottom:8px}
+  .busca{flex:1;width:auto;min-width:0}
+  .mapas{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:4px;padding:0;background:none}
+  .mapas button{padding:0 2px;min-height:44px;background:rgba(0,0,0,.5);border-radius:10px}
+  .abertura{padding-top:22px;padding-bottom:20px}
+  .abertura h1{font-size:84px}
+  .abertura p{margin-top:14px;font-size:16px}
+  .tipos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}
+  .tipos button{width:auto;padding:9px 2px 8px;border-radius:10px}
+  .tipos svg{width:26px;height:34px}
+  .tipos b{font-size:13px}.tipos span{font-size:13px}
+  .agora h2{font-size:34px}
+  .comandos button{flex:1 1 40%}
+  .comandos .feito{margin-left:0;flex-basis:100%}
+  .mapas .pt{grid-column:1/-1}
+  .passo{padding:18px 16px 20px}
+  .passos li{grid-template-columns:28px minmax(0,1fr)}
+  .passos button{grid-column:2;justify-self:start;margin-top:4px}
+  .trilha{grid-template-columns:92px 1fr;gap:10px}
+  .solta{left:calc(102px + (100% - 102px)*.72)}
+  .quadros{grid-template-columns:1fr}
+  .fita{grid-template-columns:1fr 1fr;gap:18px 12px}
+  .fumaca{height:560px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body data-mapa="mirage">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-s" viewBox="0 0 34 44"><path d="M12 3h9l5 5-2 2-4-3h-1v5h-7z" fill="currentColor"/><rect x="8" y="12" width="17" height="29" rx="3" fill="currentColor"/><path d="M8 18h17M8 35h17" stroke="var(--furo,#1b1b1b)" stroke-width="2.6"/></symbol>
+  <symbol id="g-f" viewBox="0 0 34 44"><path d="M12 3h9l5 5-2 2-4-3h-1v4h-7z" fill="currentColor"/><path d="M8 11h17v5h-2v20h2v5H8v-5h2V16H8z" fill="currentColor"/><g fill="var(--furo,#1b1b1b)"><circle cx="16.500" cy="20" r="2.300"/><circle cx="16.500" cy="26" r="2.300"/><circle cx="16.500" cy="32" r="2.300"/></g></symbol>
+  <symbol id="g-m" viewBox="0 0 34 44"><path d="M17 1c5 4 5 7 2 10h-5c-2-3 2-5 3-10z" fill="currentColor"/><path d="M13 12h8v7c0 2 4 3 4 7v13a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V26c0-4 4-5 4-7z" fill="currentColor"/><path d="M9 29h16v7H9z" fill="var(--furo,#1b1b1b)"/></symbol>
+  <symbol id="g-h" viewBox="0 0 34 44"><path d="M12 6h9l6 6-2 2-5-4v4h-8z" fill="currentColor"/><circle cx="16.500" cy="28" r="13.500" fill="currentColor"/><path d="M3.500 28h26" stroke="var(--furo,#1b1b1b)" stroke-width="3"/></symbol>
+  <symbol id="g-g" viewBox="0 0 34 44"><rect x="3" y="15" width="12" height="25" rx="3" fill="currentColor"/><path d="M6 8h6v6H6z" fill="currentColor"/><circle cx="24" cy="31" r="9" fill="currentColor"/><path d="M21 14h6v7h-6z" fill="currentColor"/><path d="M3 21h12" stroke="var(--furo,#1b1b1b)" stroke-width="2.600"/></symbol>
+</svg>
+
+<div class="fumaca" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<div class="largura topo">
+  <a class="marca" href="./" id="inicio">Pixel Certo</a>
+  <nav class="mapas" id="mapas" aria-label="Mapas"></nav>
+  <div class="busca"><input id="busca" type="search" placeholder="Buscar pixel" aria-label="Buscar pixel em todos os mapas" autocomplete="off"></div>
+</div>
+
+<main class="largura">
+  <div class="abertura">
+    <div><h1 id="mapa"></h1><p id="placar"></p></div>
+    <div class="tipos" id="tipos" role="group" aria-label="Tipo de granada"></div>
+  </div>
+
+  <div class="palco">
+    <div>
+      <div class="tela" id="tela"></div>
+      <div class="agora"><div>
+        <h2 id="nome"></h2>
+        <p><span id="trecho"></span> Aula de <a id="canal" target="_blank" rel="noopener"></a>. <a id="youtube" target="_blank" rel="noopener">Abrir no YouTube</a></p>
+        <p class="aviso" id="aviso"></p>
+      </div></div>
+      <div class="comandos">
+        <button type="button" id="antes">Anterior</button>
+        <button type="button" id="depois">Próximo</button>
+        <button type="button" id="repetir" aria-pressed="false">Repetir este pixel</button>
+        <button type="button" id="lento" aria-pressed="false">Câmera lenta</button>
+        <button type="button" id="feito" class="feito" aria-pressed="false"></button>
+      </div>
+
+      <section class="passo" id="passo" aria-labelledby="tpasso">
+        <h3 id="tpasso">Passo a passo</h3>
+        <div id="feitio"></div>
+      </section>
+
+      <section class="prints" id="prints" aria-labelledby="tprints">
+        <h3 id="tprints">Prints do pixel</h3>
+        <p id="ajuda"></p>
+        <div class="quadros" id="quadros"></div>
+        <p id="recado" role="status"></p>
+        <input type="file" id="arquivo" accept="image/*" hidden>
+      </section>
+    </div>
+
+    <section class="lista" aria-labelledby="resumo">
+      <header>
+        <h2 id="resumo" aria-live="polite"></h2>
+        <div class="escolhas">
+          <select id="lugar" aria-label="Lugar"></select>
+          <select id="idioma" aria-label="Idioma"><option value="">Todos os idiomas</option><option value="pt">Português</option><option value="en">Inglês</option></select>
+        </div>
+      </header>
+      <div class="rolagem" id="lista"></div>
+      <div class="vazio" id="vazio" hidden><p>Nenhum pixel com esses filtros.</p><button type="button" id="limpar">Limpar filtros</button></div>
+    </section>
+  </div>
+
+  <section class="aulas" aria-labelledby="taulas">
+    <h3 id="taulas"></h3>
+    <p>Escolhe uma aula para ver só os pixels dela.</p>
+    <div class="fita" id="fita"></div>
+  </section>
+</main>
+
+<footer><div class="largura">
+  <p>Os vídeos são dos canais que aparecem em cada aula e tocam pelo player oficial do YouTube. Os tempos vêm dos capítulos publicados pelos canais ou foram anotados aqui, e o passo a passo foi escrito por este site a partir do que cada autor ensina. É dono de um vídeo e quer que ele saia daqui? Desative a incorporação no YouTube Studio e ele para de tocar na hora.</p>
+  <p>Uma atualização do jogo pode mudar um pixel. Testa no treino antes de usar na partida.</p>
+  <h2>Privacidade</h2>
+  <p>Este site não tem cadastro, anúncios nem contador de visitas. Os pixels que tu marca como aprendidos ficam salvos só no teu navegador. O player, as capas dos vídeos e as letras do site vêm do YouTube e do Google, que recebem dados da tua visita e podem usar cookies quando tu dá play, conforme a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidade do Google</a>. Ao assistir, valem os <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termos de Serviço do YouTube</a>.</p>
+  <p>Site feito por fã, sem ligação com a Valve.</p>
+</div></footer>
+<dialog id="grande" aria-label="Print ampliado"><img id="foto" alt=""></dialog>
+
+<script src="aulas.js"></script>
+<script src="pixels.js"></script>
+<script src="passos.js"></script>
+<script src="prints.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var TIPOS={s:'Smoke',f:'Flash',m:'Molotov',h:'HE',g:'Várias'};
+  var QUADROS=[['lugar','Onde ficar'],['mira','Onde mirar']];
+  var ORDEM=['Meio','Banana','Área externa','Rampa','Fundo','Bomb A','Bomb B','Lado CT','Vários lugares','Fundamentos'];
+  var EDITOR=location.hostname==='localhost';
+  var temPrint={},versao={},alvo='lugar';(window.PRINTS||[]).forEach(function(n){temPrint[n]=1});
+
+  // ---- Le pixels.js e monta a lista unica de pixels ----
+  function seg(t){return t.split(':').reduce(function(a,b){return a*60+ +b},0)}
+  function rel(s){return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+  function limpo(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+  var PIX=[],AULA={};
+  AULAS.forEach(function(a){
+    AULA[a.id]=a;var d=PIXELS[a.id];if(!d)return;
+    a.data=d.data;var mapa=null,linhas=[];
+    d.t.split('\n').forEach(function(l){
+      if(l[0]==='@'){mapa=l.slice(1).trim();return}
+      var m=l.match(/^(\S+) (\S+) (.+)$/);if(m)linhas.push({t:seg(m[1]),tipo:m[2],txt:m[3],mapa:mapa});
+    });
+    linhas.forEach(function(l,i){
+      if(l.tipo==='-')return;
+      var c=l.txt.indexOf(': '),fim=i+1<linhas.length?linhas[i+1].t:d.dur;
+      PIX.push({k:a.id+'-'+l.t,aula:a,mapa:l.mapa,t:l.t,fim:fim,tipos:l.tipo.split(''),lugar:l.txt.slice(0,c),nome:l.txt.slice(c+2)});
+    });
+  });
+  // ---- Le passos.js: junta cada passo a passo ao seu pixel ----
+  (function(){
+    var por={};PIX.forEach(function(p){por[p.k]=p});
+    Object.keys(PASSOS).forEach(function(id){PASSOS[id].split('\n').forEach(function(l){
+      var c=l.split('|'),p=por[id+'-'+seg(c[0])];
+      if(p)p.passo={modo:c[1],tLugar:seg(c[2]),tMira:seg(c[3]),lugar:c[4],mira:c[5],extra:c[6]||''};else console.warn('Passo sem pixel: '+id+' '+c[0]);
+    })});
+  })();
+  PIX.forEach(function(p){
+    p.busca=limpo([p.nome,p.lugar,mapaDe(p.mapa).nome,p.aula.canal].concat(p.tipos.map(function(t){return TIPOS[t]})).join(' '));
+  });
+
+  var est={mapa:MAPAS[0].id,pix:null,tipo:'',lugar:'',idioma:'',aula:'',busca:''};
+  var feitos={};try{feitos=JSON.parse(localStorage.getItem('pixel-certo-pixels'))||{}}catch(e){}
+
+  function mapaDe(id){return MAPAS.filter(function(m){return m.id===id})[0]}
+  // A aba Portugues junta todos os mapas: nela os grupos da lista sao os mapas, nao os lugares.
+  function naAba(p,id){return id==='pt'?p.aula.idioma==='pt':p.mapa===id}
+  function nomeAba(id){return id==='pt'?'Português':mapaDe(id).nome}
+  function porMapa(){return est.mapa==='pt'&&!est.busca.trim()}
+  function grupoDe(p){return porMapa()?mapaDe(p.mapa).nome:p.lugar}
+  function ordemGrupos(){return porMapa()?MAPAS.map(function(m){return m.nome}):ORDEM}
+  function doMapa(id){return PIX.filter(function(p){return naAba(p,id)})}
+  function pixDe(k){return PIX.filter(function(p){return p.k===k})[0]}
+  function base(){
+    var ps=limpo(est.busca).split(/\s+/).filter(Boolean);
+    return ps.length?PIX.filter(function(p){return ps.every(function(x){return p.busca.indexOf(x)>=0})}):doMapa(est.mapa);
+  }
+  function filtrar(l,sem){
+    return l.filter(function(p){
+      return (sem==='tipo'||!est.tipo||p.tipos.indexOf(est.tipo)>=0)&&(sem==='lugar'||!est.lugar||grupoDe(p)===est.lugar)&&
+        (!est.idioma||p.aula.idioma===est.idioma)&&(sem==='aula'||!est.aula||p.aula.id===est.aula);
+    });
+  }
+  // A lista aparece agrupada por lugar; Anterior e Proximo seguem esta mesma ordem.
+  function visiveis(){
+    var o=ordemGrupos();
+    return filtrar(base()).map(function(p,i){return [o.indexOf(grupoDe(p)),porMapa()?ORDEM.indexOf(p.lugar):0,p.aula.idioma==='pt'?0:1,i,p]})
+      .sort(function(a,b){return a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3]}).map(function(x){return x[4]});
+  }
+
+  function el(tag,texto,classe){var e=document.createElement(tag);if(texto!=null)e.textContent=texto;if(classe)e.className=classe;return e}
+  function icone(t){
+    var s=document.createElementNS('http://www.w3.org/2000/svg','svg'),u=document.createElementNS('http://www.w3.org/2000/svg','use');
+    s.setAttribute('aria-hidden','true');s.setAttribute('viewBox','0 0 34 44');u.setAttribute('href','#g-'+t);s.append(u);return s;
+  }
+  function marcar(pai,attr,valor){Array.prototype.forEach.call(pai.children,function(b){b.setAttribute('aria-pressed',b.dataset[attr]===valor)})}
+
+  // ---- Player ----
+  var player=null,pronto=false,atual='',repetir=false,lento=false,ultimoPulo=0;
+  function criarPlayer(p,tocar,t){
+    pronto=false;atual=p.aula.id;
+    var i=el('iframe');i.title='Player do YouTube';i.id='quadro-yt';
+    i.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';i.allowFullscreen=true;
+    i.referrerPolicy='strict-origin-when-cross-origin';
+    i.src='https://www.youtube-nocookie.com/embed/'+atual+'?enablejsapi=1&playsinline=1&rel=0&hl=pt-BR&start='+(t==null?p.t:t)+(tocar?'&autoplay=1':'')+'&origin='+encodeURIComponent(location.origin);
+    $('tela').replaceChildren(i);
+    if(window.YT&&YT.Player)ligarPlayer();
+  }
+  function ligarPlayer(){
+    player=new YT.Player('quadro-yt',{events:{onReady:function(e){if(e.target===player){pronto=true;if(lento)player.setPlaybackRate(.5)}}}});
+  }
+  window.onYouTubeIframeAPIReady=function(){if($('quadro-yt'))ligarPlayer()};
+  // Vai ate o segundo pedido e para ali. O video precisa andar um instante para a imagem aparecer.
+  var esperaParar=0;
+  function pararEm(t){
+    clearInterval(esperaParar);var id=est.pix.aula.id,fim=Date.now()+15000,desde=0;ultimoPulo=Date.now();
+    if(pronto&&atual===id){player.seekTo(t,true);player.playVideo()}else criarPlayer(est.pix,true,t);
+    esperaParar=setInterval(function(){
+      if(atual!==id||Date.now()>fim){clearInterval(esperaParar);return}
+      if(!pronto||player.getPlayerState()!==1){desde=0;return}
+      var a=player.getCurrentTime();if(a<t-1||a>t+4)return;
+      if(!desde)desde=Date.now();if(Date.now()-desde<500)return;
+      ultimoPulo=Date.now();player.pauseVideo();clearInterval(esperaParar);
+    },80);
+    var r=$('tela').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('tela').scrollIntoView({block:'start'});
+  }
+  function irPara(p,tocar){
+    clearInterval(esperaParar);ultimoPulo=Date.now();
+    // Outro video = player novo: trocar o video dentro do mesmo player falha quando se clica rapido.
+    if(!pronto||!tocar||atual!==p.aula.id){criarPlayer(p,tocar);return}
+    player.seekTo(p.t,true);player.playVideo();
+    if(lento)player.setPlaybackRate(.5);
+  }
+  // Enquanto o video anda, a lista acompanha. Com "Repetir", volta para o comeco do pixel.
+  setInterval(function(){
+    if(!pronto||!est.pix||Date.now()-ultimoPulo<1500)return;
+    var e=player.getPlayerState();if(e!==1&&!(e===0&&repetir))return;
+    var t=player.getCurrentTime(),p=est.pix;
+    if(repetir&&(e===0||(p.fim&&t>=p.fim-.3))){ultimoPulo=Date.now();player.seekTo(p.t,true);player.playVideo();return}
+    if(t>=p.t-1&&(!p.fim||t<p.fim))return;
+    // Foi para o CS2 tirar o print: para aqui, senao o print cairia no pixel seguinte.
+    if(EDITOR&&!document.hasFocus()){player.pauseVideo();return}
+    var novo=PIX.filter(function(x){return x.aula.id===p.aula.id&&t>=x.t&&t<x.fim})[0];
+    if(novo&&novo!==p){est.pix=novo;if(!naAba(novo,est.mapa)){est.mapa=novo.mapa;mostrarMapa();mostrarLista()}mostrarPixel();destacar()}
+  },400);
+
+  // ---- Tela ----
+  function pintar(id){document.body.dataset.mapa=document.documentElement.dataset.mapa=id}
+  function mostrarMapa(){
+    if(est.mapa!=='pt')pintar(est.mapa);
+    marcar($('mapas'),'id',est.mapa);$('idioma').hidden=est.mapa==='pt';
+    $('mapa').textContent=nomeAba(est.mapa);
+    var ps=doMapa(est.mapa),as={};ps.forEach(function(p){as[p.aula.id]=1});
+    var n=Object.keys(as).length,f=ps.filter(function(p){return feitos[p.k]}).length;
+    $('placar').textContent=ps.length+(ps.length===1?' pixel em ':' pixels em ')+n+(n===1?' aula':' aulas')+(f?'. Tu já aprendeu '+f+'.':'.');
+    $('taulas').textContent=est.mapa==='pt'?'Aulas em português':'Aulas de '+nomeAba(est.mapa);
+    var fita=$('fita');fita.textContent='';
+    AULAS.filter(function(a){return as[a.id]}).forEach(function(a){
+      var q=ps.filter(function(p){return p.aula===a}).length,b=el('button'),i=el('img');b.type='button';b.dataset.id=a.id;
+      b.setAttribute('aria-pressed',a.id===est.aula);
+      i.src='https://i.ytimg.com/vi/'+a.id+'/hqdefault.jpg';i.alt='';i.loading='lazy';i.width=480;i.height=270;
+      b.append(i,el('strong',a.nome),el('span',a.canal),el('span',(q===1?'1 pixel':q+' pixels')+', '+(a.idioma==='pt'?'em português':'em inglês')));
+      fita.append(b);
+    });
+  }
+  function mostrarTipos(){
+    var t=$('tipos'),l=filtrar(base(),'tipo');t.textContent='';
+    Object.keys(TIPOS).forEach(function(k){
+      var n=l.filter(function(p){return p.tipos.indexOf(k)>=0}).length,b=el('button');b.type='button';b.dataset.tipo=k;
+      b.setAttribute('aria-pressed',k===est.tipo);b.disabled=!n&&k!==est.tipo;
+      if(k===est.tipo)b.style.setProperty('--furo','var(--luz)');
+      b.append(icone(k),el('b',TIPOS[k]),el('span',n));t.append(b);
+    });
+  }
+  function mostrarLista(){
+    var busca=!!est.busca.trim(),lugares={},s=$('lugar');
+    base().forEach(function(p){lugares[grupoDe(p)]=1});s.setAttribute('aria-label',porMapa()?'Mapa':'Lugar');
+    if(est.lugar&&!lugares[est.lugar])est.lugar='';
+    s.textContent='';s.append(new Option(porMapa()?'Todos os mapas':'Todos os lugares',''));
+    ordemGrupos().forEach(function(l){if(lugares[l])s.append(new Option(l,l))});s.value=est.lugar;
+    mostrarTipos();marcar($('fita'),'id',est.aula);
+    var l=visiveis(),cx=$('lista'),grupo=null,ol;cx.textContent='';cx.scrollTop=0;
+    $('resumo').textContent=l.length+(l.length===1?' pixel':' pixels')+(busca?' em todos os mapas':est.aula?' nesta aula':'');
+    l.forEach(function(p){
+      if(grupoDe(p)!==grupo){grupo=grupoDe(p);cx.append(el('h3',grupo));ol=el('ol');cx.append(ol)}
+      var li=el('li'),b=el('button',null,'pixel'),m=el('span'),d=el('span');b.type='button';b.dataset.k=p.k;
+      m.append(el('strong',p.nome),el('small',(busca?mapaDe(p.mapa).nome+', ':porMapa()?p.lugar+', ':'')+p.aula.canal+(p.aula.idioma==='pt'&&est.mapa!=='pt'?', em português':'')));
+      d.append(el('time',rel(p.t)));if(feitos[p.k])d.append(el('span','Aprendido','ok'));
+      var ic=icone(p.tipos.length>1?'g':p.tipos[0]);
+      b.append(ic,m,d);b.setAttribute('aria-label',p.tipos.map(function(t){return TIPOS[t]}).join(' e ')+', '+p.nome+', '+p.lugar+', aos '+rel(p.t)+' do vídeo de '+p.aula.canal+(feitos[p.k]?', aprendido':''));
+      li.append(b);ol.append(li);
+    });
+    $('vazio').hidden=l.length>0;cx.hidden=!l.length;
+    destacar();
+  }
+  function destacar(){
+    var cx=$('lista');
+    Array.prototype.forEach.call(cx.querySelectorAll('.pixel'),function(b){
+      var sim=est.pix&&b.dataset.k===est.pix.k;
+      if(sim){
+        b.setAttribute('aria-current','true');b.style.setProperty('--furo','var(--luz)');
+        var y=b.getBoundingClientRect().top-cx.getBoundingClientRect().top;
+        if(y<40||y>cx.clientHeight-60)cx.scrollTop+=y-cx.clientHeight/3;
+      }else{b.removeAttribute('aria-current');b.style.removeProperty('--furo')}
+    });
+  }
+  function mostrarPixel(){
+    var p=est.pix,a=p.aula;pintar(p.mapa);
+    $('nome').textContent=(p.lugar==='Vários lugares'||p.lugar==='Fundamentos'?'':p.lugar+': ')+p.nome;
+    $('trecho').textContent=p.tipos.map(function(t){return t==='g'?'Várias granadas':TIPOS[t]}).join(' e ')+(p.t||p.fim?', de '+rel(p.t)+(p.fim?' até '+rel(p.fim):'')+' no vídeo':'')+'.';
+    $('canal').textContent=a.canal;$('canal').href=a.canalUrl;
+    $('youtube').href='https://www.youtube.com/watch?v='+a.id+(p.t?'&t='+p.t+'s':'');
+    var ano=+(a.data||'').slice(0,4);
+    $('aviso').textContent=ano&&ano<2025?'Vídeo de '+ano+'. Confere no treino se este pixel ainda funciona.':'';
+    alvo=temPrint[nomePrint('lugar')]?'mira':'lugar';mostrarFeito();mostrarPasso();mostrarPrints();
+    history.replaceState(null,'','#'+est.mapa+'/'+p.k);
+  }
+  // ---- Passo a passo ----
+  // Um pedaco de linha do tempo por tecla: [nome, comeco, fim] em %. A granada sai da mao em 72%.
+  function teclas(m){
+    var tem=function(x){return m.indexOf(x)>=0},l=[];
+    if(tem('a'))l.push(['Ctrl',4,84]);
+    l.push([tem('b')?'Os 2 botões':'Esquerdo',10,72]);
+    if(tem('c'))l.push(['W',34,80]);
+    if(tem('d'))l.push(['D',40,80]);
+    if(tem('w'))l.push(['W',65,76]);
+    if(tem('t'))l.push(['W',62,72]);
+    if(tem('p'))l.push(['Espaço',65,76]);
+    return l;
+  }
+  function mouse(dois){
+    return '<svg viewBox="0 0 34 44" aria-hidden="true"><rect x="4" y="2" width="26" height="40" rx="13" fill="none" stroke="currentColor" stroke-width="2.500"/><path d="M16 3v16H4v-4A12 12 0 0 1 16 3z" fill="var(--luz)"/>'+
+      '<path d="M18 3v16h12v-4A12 12 0 0 0 18 3z" fill="'+(dois?'var(--luz)':'none')+'"/><path d="M4 19h26M17 3v16" stroke="currentColor" stroke-width="2"/></svg>';
+  }
+  function soltar(m){
+    var tem=function(x){return m.indexOf(x)>=0},b=tem('b')?'os dois botões':'o botão';
+    if(tem('c')&&tem('p'))return 'Anda para a frente com W, aperta Espaço e solta '+b+' no começo do pulo.';
+    if(tem('c'))return 'Corre para a frente com W e solta '+b+' em movimento. Sem pular.';
+    if(tem('d'))return 'Segura D para andar para a direita, aperta Espaço e solta '+b+' no começo do pulo.';
+    if(tem('w'))return 'Aperta Espaço e dá um toque no W ao mesmo tempo. Solta '+b+' nesse instante. Não corre antes.';
+    if(tem('t'))return 'Dá só um toque no W e solta '+b+'. Sem pular.';
+    if(tem('p'))return 'Parado, aperta Espaço e solta '+b+' no começo do pulo. Não anda.';
+    return 'Parado, só solta '+b+'. Sem pular e sem andar.';
+  }
+  function mostrarPasso(){
+    var cx=$('feitio'),p=est.pix,s=p.passo;cx.textContent='';
+    if(!s){
+      var d=el('p','Este pixel ainda não tem passo a passo escrito. Assiste ao trecho com a câmera lenta e repara no botão, no pulo e no movimento.','sem');cx.append(d);
+      if(est.mapa!=='pt'&&PIX.some(function(x){return x.mapa===p.mapa&&x.passo})){
+        var v=el('button','Ver os de '+mapaDe(p.mapa).nome+' que têm');v.type='button';
+        v.onclick=function(){est.busca=$('busca').value='';est.lugar=est.tipo=est.aula='';est.idioma=$('idioma').value='pt';mostrarLista();abrirPixel(visiveis().filter(function(x){return x.passo})[0],false)};d.append(v);
+      }
+      return;
+    }
+    var m=s.modo,tem=function(x){return m.indexOf(x)>=0},duvida=tem('?'),proprio=tem('z'),dois=tem('b');
+    var f=el('ul',null,'fatos');
+    function fato(t,nao,ic){var l=el('li',null,nao?'nao':'');if(ic)l.innerHTML=ic;l.append(t);f.append(l)}
+    fato(dois?'Os dois botões do mouse juntos':'Botão esquerdo do mouse',false,mouse(dois));
+    if(tem('a'))fato('Agachado');
+    if(!duvida&&!proprio){
+      fato(tem('c')?(tem('a')?'Andando agachado':'Em movimento'):tem('d')?'Andando para a direita':tem('w')||tem('t')?'Toque no W':'Parado');
+      fato(tem('p')?'Com pulo':'Sem pulo');
+    }
+    cx.append(f);
+    if(!duvida&&!proprio){
+      var g=el('div',null,'tempo'),ks=teclas(m);g.setAttribute('role','img');
+      g.setAttribute('aria-label','Ordem dos botões: '+ks.map(function(k){return k[0]}).join(', ')+'. '+soltar(m));
+      ks.forEach(function(k){var r=el('div',null,'trilha'),t=el('span'),i=el('i');i.style.left=k[1]+'%';i.style.width=(k[2]-k[1])+'%';t.append(i);r.append(el('b',k[0]),t);g.append(r)});
+      g.append(el('div',null,'solta'));cx.append(g);
+    }
+    var o=el('ol',null,'passos');
+    function passo(titulo,txt,botao,t){
+      var l=el('li'),d=el('div');d.append(el('strong',titulo),el('p',txt));l.append(d);
+      if(botao){var b=el('button',botao);b.type='button';b.onclick=function(){pararEm(t)};l.append(b)}o.append(l);
+    }
+    passo('Vai para o lugar',s.lugar,'Ver onde ficar',s.tLugar);
+    passo('Encontra a mira',s.mira,'Ver a mira',s.tMira);
+    if(proprio)passo('Faz o arremesso',s.extra);
+    else{
+      passo(dois?'Segura os dois botões':'Segura o botão esquerdo',(tem('a')?'Continua agachado com Ctrl. ':'')+'A granada fica pronta na mão enquanto tu segura. Confere a mira de novo.');
+      passo('Solta na hora certa',duvida?'A aula não fala se é com pulo ou parado. Assiste ao arremesso em câmera lenta antes de treinar.':soltar(m));
+      if(s.extra)passo('Presta atenção',s.extra);
+    }
+    cx.append(o);
+  }
+  function mostrarFeito(){var f=!!feitos[est.pix.k];$('feito').setAttribute('aria-pressed',f);$('feito').textContent=f?'Já aprendi':'Marcar como aprendido'}
+  function abrirPixel(p,tocar){est.pix=p;if(!naAba(p,est.mapa)){est.mapa=p.mapa;mostrarMapa();if(!est.busca.trim())mostrarLista()}mostrarPixel();destacar();irPara(p,tocar)}
+  function abrirMapa(id){
+    est.mapa=id;est.lugar='';est.aula='';est.tipo='';est.busca='';$('busca').value='';
+    mostrarMapa();mostrarLista();
+    if(!visiveis().length){est.idioma='';$('idioma').value='';mostrarLista()}
+    abrirPixel(visiveis()[0],false);
+  }
+  function limpar(){est.busca='';$('busca').value='';est.lugar=est.tipo=est.idioma=est.aula='';$('idioma').value='';mostrarLista()}
+  function andar(n){var l=visiveis(),i=l.indexOf(est.pix);if(l.length)abrirPixel(l[i<0?0:(i+n+l.length)%l.length],true)}
+
+  // ---- Prints ----
+  function nomePrint(q){return est.pix.k+'-'+q}
+  function mostrarPrints(){
+    var algum=QUADROS.some(function(q){return temPrint[nomePrint(q[0])]}),cx=$('quadros');cx.textContent='';
+    $('recado').textContent='';
+    if(EDITOR&&temPrint[nomePrint(alvo)]){alvo=temPrint[nomePrint('lugar')]?'mira':'lugar'}
+    $('ajuda').textContent=EDITOR?(algum?'Para trocar um print, clica em Trocar embaixo dele.':'Tira o print no teu CS2 com Win + Shift + S e cola aqui com Ctrl + V. Primeiro o lugar, depois a mira.'):
+      algum?'Clica no print para ampliar.':'Este pixel ainda não tem print. Pausa o vídeo na hora da mira ou usa a câmera lenta.';
+    if(!EDITOR&&!algum)return;
+    QUADROS.forEach(function(q){
+      var n=nomePrint(q[0]),tem=temPrint[n];if(!tem&&!EDITOR)return;
+      var f=el('figure',null,'quadro'),b=el('button'),c=el('figcaption',null);b.type='button';b.dataset.q=q[0];
+      if(tem){
+        var i=el('img');i.src='prints/'+encodeURIComponent(n)+'.jpg'+(versao[n]?'?v='+versao[n]:'');i.alt=q[1]+': '+est.pix.nome;b.className='cheio';b.append(i);
+      }else{
+        b.className=alvo===q[0]?'alvo':'';
+        b.innerHTML=q[0]==='mira'?'<svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M26 6v13M26 33v13M6 26h13M33 26h13"/></svg>':'<svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="26" cy="19" r="7"/><path d="M26 46C16 33 12 27 12 19a14 14 0 0 1 28 0c0 8-4 14-14 27z"/></svg>';
+        b.append(alvo===q[0]?'Cola aqui ou clica para escolher':'Clica para escolher');
+      }
+      c.append(el('span',q[1]));
+      if(tem&&EDITOR){var t=el('button','Trocar');t.type='button';t.dataset.q=q[0];c.append(t)}
+      f.append(b,c);cx.append(f);
+    });
+  }
+  function salvarPrint(arq,q){
+    if(!arq||!/^image\//.test(arq.type)){$('recado').textContent='Isso não é uma imagem. Copia o print de novo e cola.';return}
+    var n=nomePrint(q),k=est.pix.k;$('recado').textContent='Salvando o print.';
+    createImageBitmap(arq).then(function(img){
+      var e=Math.min(1,1920/img.width,1920/img.height),c=el('canvas');c.width=Math.max(1,Math.round(img.width*e));c.height=Math.max(1,Math.round(img.height*e));
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      return new Promise(function(ok){c.toBlob(ok,'image/jpeg',.86)});
+    }).then(function(b){return fetch('prints/'+encodeURIComponent(n)+'.jpg',{method:'POST',headers:{'X-Pixel':'1','Content-Type':'image/jpeg'},body:b})})
+    .then(function(r){
+      if(!r.ok)throw 0;
+      temPrint[n]=1;versao[n]=Date.now();
+      if(est.pix.k===k){alvo=q==='lugar'?'mira':'lugar';mostrarPrints();$('recado').textContent='Print salvo em '+$('nome').textContent+'.'}
+    }).catch(function(){$('recado').textContent='Não deu para salvar. Confere se a janela preta do site ainda está aberta e tenta de novo.'});
+  }
+  if(EDITOR){
+    document.addEventListener('paste',function(e){
+      var f=e.clipboardData&&e.clipboardData.files[0];if(!f)return;e.preventDefault();
+      if(QUADROS.every(function(q){return temPrint[nomePrint(q[0])]})){$('recado').textContent='Este pixel já tem os dois prints. Clica em Trocar no que tu quer mudar.';return}
+      salvarPrint(f,alvo);
+    });
+    $('quadros').ondragover=function(e){e.preventDefault()};
+    $('quadros').ondrop=function(e){e.preventDefault();var f=e.target.closest('figure');if(f)salvarPrint(e.dataTransfer.files[0],f.querySelector('button').dataset.q)};
+    $('arquivo').onchange=function(){if(this.files[0])salvarPrint(this.files[0],alvo);this.value=''};
+  }
+  $('quadros').onclick=function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.className==='cheio'){var i=b.querySelector('img');$('foto').src=i.src;$('foto').alt=i.alt;$('grande').showModal();return}
+    alvo=b.dataset.q;$('arquivo').click();
+  };
+  $('grande').onclick=function(){this.close()};
+
+  // ---- Cliques ----
+  MAPAS.forEach(function(m){var b=el('button',m.nome);b.type='button';b.dataset.id=m.id;$('mapas').append(b)});
+  (function(){var b=el('button','Português','pt');b.type='button';b.dataset.id='pt';$('mapas').prepend(b)})();
+  $('mapas').onclick=function(e){var b=e.target.closest('button');if(b)abrirMapa(b.dataset.id)};
+  $('lista').onclick=function(e){
+    var b=e.target.closest('.pixel');if(!b)return;abrirPixel(pixDe(b.dataset.k),true);
+    var r=$('tela').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('tela').scrollIntoView({block:innerWidth>1060?'nearest':'start'});
+  };
+  $('tipos').onclick=function(e){var b=e.target.closest('button');if(!b)return;var k=b.dataset.tipo;est.tipo=est.tipo===k?'':k;mostrarLista();$('tipos').querySelector('[data-tipo='+k+']').focus()};
+  $('fita').onclick=function(e){
+    var b=e.target.closest('button');if(!b)return;
+    est.aula=est.aula===b.dataset.id?'':b.dataset.id;est.tipo=est.lugar=est.busca='';$('busca').value='';est.idioma='';$('idioma').value='';
+    mostrarLista();if(est.aula){abrirPixel(visiveis()[0],false);document.querySelector('.palco').scrollIntoView()}
+  };
+  $('lugar').onchange=function(){est.lugar=this.value;mostrarLista()};
+  $('idioma').onchange=function(){est.idioma=this.value;mostrarLista()};
+  $('busca').oninput=function(){est.busca=this.value;est.aula='';mostrarLista()};
+  $('limpar').onclick=limpar;
+  $('antes').onclick=function(){andar(-1)};$('depois').onclick=function(){andar(1)};
+  $('repetir').onclick=function(){repetir=!repetir;this.setAttribute('aria-pressed',repetir)};
+  $('lento').onclick=function(){lento=!lento;this.setAttribute('aria-pressed',lento);if(pronto)player.setPlaybackRate(lento?.5:1)};
+  $('feito').onclick=function(){
+    var k=est.pix.k;if(feitos[k])delete feitos[k];else feitos[k]=1;
+    try{localStorage.setItem('pixel-certo-pixels',JSON.stringify(feitos))}catch(e){}
+    var y=$('lista').scrollTop;mostrarFeito();mostrarMapa();mostrarLista();$('lista').scrollTop=y;
+  };
+  $('inicio').onclick=function(e){e.preventDefault();limpar();abrirMapa(MAPAS[0].id);scrollTo(0,0)};
+  function lerEndereco(){
+    var p=location.hash.slice(1).split('/'),x=pixDe(p[1]);
+    if(!x){abrirMapa(p[0]==='pt'||mapaDe(p[0])?p[0]:MAPAS[0].id);return}
+    est.mapa=p[0]==='pt'&&x.aula.idioma==='pt'?'pt':x.mapa;mostrarMapa();mostrarLista();abrirPixel(x,false);
+  }
+  addEventListener('hashchange',lerEndereco);
+  lerEndereco();
+  var s=el('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s);
+})();
+</script>
+</body>
+</html>
