@@ -109,20 +109,6 @@ a{color:inherit;text-underline-offset:3px}
 .sem button{display:block;margin-top:14px}
 .mapas .pt{box-shadow:inset 0 0 0 2px var(--luz)}
 
-.prints{margin-top:30px}
-.prints h3,.aulas h3{margin:0 0 4px;font:800 28px/1.1 var(--titulo)}
-.prints>p,.aulas>p{margin:0 0 14px;color:var(--suave);max-width:68ch}
-.quadros{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.quadro{position:relative;margin:0}
-.quadro>button{display:block;width:100%;aspect-ratio:16/9;padding:0;border-radius:10px;overflow:hidden;border:2px dashed rgba(255,255,255,.34);background:rgba(0,0,0,.24);color:var(--suave)}
-.quadro>button.cheio{border:0;cursor:zoom-in}
-.quadro>button.alvo{border-color:var(--luz);color:var(--claro)}
-.quadro img{display:block;width:100%;height:100%;object-fit:contain;background:#000}
-.quadro svg{width:52px;height:52px;display:block;margin:0 auto 6px;opacity:.85}
-.quadro figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-weight:500}
-.quadro figcaption button{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;color:var(--suave)}
-#recado{min-height:24px;margin:8px 0 0;color:var(--luz)}
-
 .lista{background:rgba(0,0,0,.44);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;max-height:min(860px,calc(100vh - 32px));position:sticky;top:16px}
 .lista header{padding:16px 18px 12px}
 .lista h2{margin:0;font:800 28px/1.1 var(--titulo)}
@@ -145,6 +131,8 @@ a{color:inherit;text-underline-offset:3px}
 .vazio button{min-height:42px;padding:0 17px;border:0;border-radius:21px;background:var(--luz);color:#17191a;font-weight:600}
 
 .aulas{margin-top:52px}
+.aulas h3{margin:0 0 4px;font:800 28px/1.1 var(--titulo)}
+.aulas>p{margin:0 0 14px;color:var(--suave);max-width:68ch}
 .fita{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px 16px;margin-top:16px}
 .fita button{border:0;padding:0;background:none;text-align:left;display:block}
 .fita img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:rgba(0,0,0,.4);transition:transform .2s}
@@ -156,10 +144,6 @@ a{color:inherit;text-underline-offset:3px}
 footer{margin-top:64px;padding:32px 0 48px;background:rgba(0,0,0,.34);color:var(--suave);font-size:15px}
 footer p{max-width:82ch;margin:0 0 12px}
 footer h2{margin:20px 0 6px;font-size:16px;font-weight:600;color:var(--claro)}
-dialog{border:0;padding:0;background:none;max-width:96vw;max-height:96vh}
-dialog img{display:block;max-width:96vw;max-height:92vh}
-dialog::backdrop{background:rgba(0,0,0,.86)}
-
 @media (max-width:1240px){.mapas{order:3}.busca{margin-left:auto}}
 @media (max-width:1060px){
   .palco{grid-template-columns:minmax(0,1fr)}
@@ -187,7 +171,6 @@ dialog::backdrop{background:rgba(0,0,0,.86)}
   .passos button{grid-column:2;justify-self:start;margin-top:4px}
   .trilha{grid-template-columns:92px 1fr;gap:10px}
   .solta{left:calc(102px + (100% - 102px)*.72)}
-  .quadros{grid-template-columns:1fr}
   .fita{grid-template-columns:1fr 1fr;gap:18px 12px}
   .fumaca{height:560px}
 }
@@ -230,6 +213,7 @@ dialog::backdrop{background:rgba(0,0,0,.86)}
         <button type="button" id="depois">Próximo</button>
         <button type="button" id="repetir" aria-pressed="false">Repetir este pixel</button>
         <button type="button" id="lento" aria-pressed="false">Câmera lenta</button>
+        <button type="button" id="segurar" aria-pressed="false">Segurar a imagem</button>
         <button type="button" id="feito" class="feito" aria-pressed="false"></button>
       </div>
 
@@ -238,13 +222,6 @@ dialog::backdrop{background:rgba(0,0,0,.86)}
         <div id="feitio"></div>
       </section>
 
-      <section class="prints" id="prints" aria-labelledby="tprints">
-        <h3 id="tprints">Prints do pixel</h3>
-        <p id="ajuda"></p>
-        <div class="quadros" id="quadros"></div>
-        <p id="recado" role="status"></p>
-        <input type="file" id="arquivo" accept="image/*" hidden>
-      </section>
     </div>
 
     <section class="lista" aria-labelledby="resumo">
@@ -274,20 +251,15 @@ dialog::backdrop{background:rgba(0,0,0,.86)}
   <p>Este site não tem cadastro, anúncios nem contador de visitas. Os pixels que tu marca como aprendidos ficam salvos só no teu navegador. O player, as capas dos vídeos e as letras do site vêm do YouTube e do Google, que recebem dados da tua visita e podem usar cookies quando tu dá play, conforme a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidade do Google</a>. Ao assistir, valem os <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termos de Serviço do YouTube</a>.</p>
   <p>Site feito por fã, sem ligação com a Valve.</p>
 </div></footer>
-<dialog id="grande" aria-label="Print ampliado"><img id="foto" alt=""></dialog>
 
 <script src="aulas.js"></script>
 <script src="pixels.js"></script>
 <script src="passos.js"></script>
-<script src="prints.js"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
   var TIPOS={s:'Smoke',f:'Flash',m:'Molotov',h:'HE',g:'Várias'};
-  var QUADROS=[['lugar','Onde ficar'],['mira','Onde mirar']];
   var ORDEM=['Meio','Banana','Área externa','Rampa','Fundo','Bomb A','Bomb B','Lado CT','Vários lugares','Fundamentos'];
-  var EDITOR=location.hostname==='localhost';
-  var temPrint={},versao={},alvo='lugar';(window.PRINTS||[]).forEach(function(n){temPrint[n]=1});
 
   // ---- Le pixels.js e monta a lista unica de pixels ----
   function seg(t){return t.split(':').reduce(function(a,b){return a*60+ +b},0)}
@@ -370,22 +342,36 @@ dialog::backdrop{background:rgba(0,0,0,.86)}
     player=new YT.Player('quadro-yt',{events:{onReady:function(e){if(e.target===player){pronto=true;if(lento)player.setPlaybackRate(.5)}}}});
   }
   window.onYouTubeIframeAPIReady=function(){if($('quadro-yt'))ligarPlayer()};
-  // Vai ate o segundo pedido e para ali. O video precisa andar um instante para a imagem aparecer.
-  var esperaParar=0;
-  function pararEm(t){
-    clearInterval(esperaParar);var id=est.pix.aula.id,fim=Date.now()+15000,desde=0;ultimoPulo=Date.now();
+  // Segura a imagem num segundo do video. Pausado, o YouTube poe um botao bem no meio da tela, em cima
+  // da mira; por isso aqui o video nao pausa: anda bem devagar, sem som, e volta. Cada volta mostra o botao
+  // por uns segundos, entao o trecho e longo e comeca antes da mira, para ele sumir perto da hora dela.
+  var seguro=null,ANTES=1.4,DEPOIS=2.6;
+  function mostrarSeguro(){$('segurar').setAttribute('aria-pressed',!!seguro);$('segurar').textContent=seguro?'Continuar o vídeo':'Segurar a imagem'}
+  function soltarImagem(){
+    if(!seguro)return;var s=seguro;seguro=null;ultimoPulo=Date.now();mostrarSeguro();
+    if(pronto&&s.player===player){if(s.mudei)player.unMute();player.setPlaybackRate(lento?.5:1)}
+  }
+  function segurarEm(t){
+    var id=est.pix.aula.id;soltarImagem();t=Math.max(0,t-ANTES);
     if(pronto&&atual===id){player.seekTo(t,true);player.playVideo()}else criarPlayer(est.pix,true,t);
-    esperaParar=setInterval(function(){
-      if(atual!==id||Date.now()>fim){clearInterval(esperaParar);return}
-      if(!pronto||player.getPlayerState()!==1){desde=0;return}
-      var a=player.getCurrentTime();if(a<t-1||a>t+4)return;
-      if(!desde)desde=Date.now();if(Date.now()-desde<500)return;
-      ultimoPulo=Date.now();player.pauseVideo();clearInterval(esperaParar);
-    },80);
+    seguro={t:t,id:id,player:null,chegou:false,mudei:false};mostrarSeguro();
+  }
+  setInterval(function(){
+    var s=seguro;if(!s||!pronto)return;
+    if(!s.player){s.player=player;s.mudei=!player.isMuted();if(s.mudei)player.mute();player.setPlaybackRate(.25)}
+    if(player.getPlayerState()!==1)return;
+    var a=player.getCurrentTime();
+    if(!s.chegou){s.chegou=Math.abs(a-s.t)<1.5;return}
+    // Arrastou a barra do YouTube para outro ponto: o video volta a andar normal.
+    if(a<s.t-1.5||a>s.t+ANTES+DEPOIS+1.5){soltarImagem();return}
+    if(a>=s.t+ANTES+DEPOIS)player.seekTo(s.t,true);
+  },100);
+  function pararEm(t){
+    segurarEm(t);
     var r=$('tela').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('tela').scrollIntoView({block:'start'});
   }
   function irPara(p,tocar){
-    clearInterval(esperaParar);ultimoPulo=Date.now();
+    soltarImagem();ultimoPulo=Date.now();
     // Outro video = player novo: trocar o video dentro do mesmo player falha quando se clica rapido.
     if(!pronto||!tocar||atual!==p.aula.id){criarPlayer(p,tocar);return}
     player.seekTo(p.t,true);player.playVideo();
@@ -393,13 +379,11 @@ dialog::backdrop{background:rgba(0,0,0,.86)}
   }
   // Enquanto o video anda, a lista acompanha. Com "Repetir", volta para o comeco do pixel.
   setInterval(function(){
-    if(!pronto||!est.pix||Date.now()-ultimoPulo<1500)return;
+    if(!pronto||!est.pix||seguro||Date.now()-ultimoPulo<1500)return;
     var e=player.getPlayerState();if(e!==1&&!(e===0&&repetir))return;
     var t=player.getCurrentTime(),p=est.pix;
     if(repetir&&(e===0||(p.fim&&t>=p.fim-.3))){ultimoPulo=Date.now();player.seekTo(p.t,true);player.playVideo();return}
     if(t>=p.t-1&&(!p.fim||t<p.fim))return;
-    // Foi para o CS2 tirar o print: para aqui, senao o print cairia no pixel seguinte.
-    if(EDITOR&&!document.hasFocus()){player.pauseVideo();return}
     var novo=PIX.filter(function(x){return x.aula.id===p.aula.id&&t>=x.t&&t<x.fim})[0];
     if(novo&&novo!==p){est.pix=novo;if(!naAba(novo,est.mapa)){est.mapa=novo.mapa;mostrarMapa();mostrarLista()}mostrarPixel();destacar()}
   },400);
@@ -472,7 +456,7 @@ dialog::backdrop{background:rgba(0,0,0,.86)}
     $('youtube').href='https://www.youtube.com/watch?v='+a.id+(p.t?'&t='+p.t+'s':'');
     var ano=+(a.data||'').slice(0,4);
     $('aviso').textContent=ano&&ano<2025?'Vídeo de '+ano+'. Confere no treino se este pixel ainda funciona.':'';
-    alvo=temPrint[nomePrint('lugar')]?'mira':'lugar';mostrarFeito();mostrarPasso();mostrarPrints();
+    mostrarFeito();mostrarPasso();
     history.replaceState(null,'','#'+est.mapa+'/'+p.k);
   }
   // ---- Passo a passo ----
@@ -554,61 +538,6 @@ dialog::backdrop{background:rgba(0,0,0,.86)}
   function limpar(){est.busca='';$('busca').value='';est.lugar=est.tipo=est.idioma=est.aula='';$('idioma').value='';mostrarLista()}
   function andar(n){var l=visiveis(),i=l.indexOf(est.pix);if(l.length)abrirPixel(l[i<0?0:(i+n+l.length)%l.length],true)}
 
-  // ---- Prints ----
-  function nomePrint(q){return est.pix.k+'-'+q}
-  function mostrarPrints(){
-    var algum=QUADROS.some(function(q){return temPrint[nomePrint(q[0])]}),cx=$('quadros');cx.textContent='';
-    $('recado').textContent='';
-    if(EDITOR&&temPrint[nomePrint(alvo)]){alvo=temPrint[nomePrint('lugar')]?'mira':'lugar'}
-    $('ajuda').textContent=EDITOR?(algum?'Para trocar um print, clica em Trocar embaixo dele.':'Tira o print no teu CS2 com Win + Shift + S e cola aqui com Ctrl + V. Primeiro o lugar, depois a mira.'):
-      algum?'Clica no print para ampliar.':'Este pixel ainda não tem print. Pausa o vídeo na hora da mira ou usa a câmera lenta.';
-    if(!EDITOR&&!algum)return;
-    QUADROS.forEach(function(q){
-      var n=nomePrint(q[0]),tem=temPrint[n];if(!tem&&!EDITOR)return;
-      var f=el('figure',null,'quadro'),b=el('button'),c=el('figcaption',null);b.type='button';b.dataset.q=q[0];
-      if(tem){
-        var i=el('img');i.src='prints/'+encodeURIComponent(n)+'.jpg'+(versao[n]?'?v='+versao[n]:'');i.alt=q[1]+': '+est.pix.nome;b.className='cheio';b.append(i);
-      }else{
-        b.className=alvo===q[0]?'alvo':'';
-        b.innerHTML=q[0]==='mira'?'<svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M26 6v13M26 33v13M6 26h13M33 26h13"/></svg>':'<svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="26" cy="19" r="7"/><path d="M26 46C16 33 12 27 12 19a14 14 0 0 1 28 0c0 8-4 14-14 27z"/></svg>';
-        b.append(alvo===q[0]?'Cola aqui ou clica para escolher':'Clica para escolher');
-      }
-      c.append(el('span',q[1]));
-      if(tem&&EDITOR){var t=el('button','Trocar');t.type='button';t.dataset.q=q[0];c.append(t)}
-      f.append(b,c);cx.append(f);
-    });
-  }
-  function salvarPrint(arq,q){
-    if(!arq||!/^image\//.test(arq.type)){$('recado').textContent='Isso não é uma imagem. Copia o print de novo e cola.';return}
-    var n=nomePrint(q),k=est.pix.k;$('recado').textContent='Salvando o print.';
-    createImageBitmap(arq).then(function(img){
-      var e=Math.min(1,1920/img.width,1920/img.height),c=el('canvas');c.width=Math.max(1,Math.round(img.width*e));c.height=Math.max(1,Math.round(img.height*e));
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-      return new Promise(function(ok){c.toBlob(ok,'image/jpeg',.86)});
-    }).then(function(b){return fetch('prints/'+encodeURIComponent(n)+'.jpg',{method:'POST',headers:{'X-Pixel':'1','Content-Type':'image/jpeg'},body:b})})
-    .then(function(r){
-      if(!r.ok)throw 0;
-      temPrint[n]=1;versao[n]=Date.now();
-      if(est.pix.k===k){alvo=q==='lugar'?'mira':'lugar';mostrarPrints();$('recado').textContent='Print salvo em '+$('nome').textContent+'.'}
-    }).catch(function(){$('recado').textContent='Não deu para salvar. Confere se a janela preta do site ainda está aberta e tenta de novo.'});
-  }
-  if(EDITOR){
-    document.addEventListener('paste',function(e){
-      var f=e.clipboardData&&e.clipboardData.files[0];if(!f)return;e.preventDefault();
-      if(QUADROS.every(function(q){return temPrint[nomePrint(q[0])]})){$('recado').textContent='Este pixel já tem os dois prints. Clica em Trocar no que tu quer mudar.';return}
-      salvarPrint(f,alvo);
-    });
-    $('quadros').ondragover=function(e){e.preventDefault()};
-    $('quadros').ondrop=function(e){e.preventDefault();var f=e.target.closest('figure');if(f)salvarPrint(e.dataTransfer.files[0],f.querySelector('button').dataset.q)};
-    $('arquivo').onchange=function(){if(this.files[0])salvarPrint(this.files[0],alvo);this.value=''};
-  }
-  $('quadros').onclick=function(e){
-    var b=e.target.closest('button');if(!b)return;
-    if(b.className==='cheio'){var i=b.querySelector('img');$('foto').src=i.src;$('foto').alt=i.alt;$('grande').showModal();return}
-    alvo=b.dataset.q;$('arquivo').click();
-  };
-  $('grande').onclick=function(){this.close()};
-
   // ---- Cliques ----
   MAPAS.forEach(function(m){var b=el('button',m.nome);b.type='button';b.dataset.id=m.id;$('mapas').append(b)});
   (function(){var b=el('button','Português','pt');b.type='button';b.dataset.id='pt';$('mapas').prepend(b)})();
@@ -629,7 +558,11 @@ dialog::backdrop{background:rgba(0,0,0,.86)}
   $('limpar').onclick=limpar;
   $('antes').onclick=function(){andar(-1)};$('depois').onclick=function(){andar(1)};
   $('repetir').onclick=function(){repetir=!repetir;this.setAttribute('aria-pressed',repetir)};
-  $('lento').onclick=function(){lento=!lento;this.setAttribute('aria-pressed',lento);if(pronto)player.setPlaybackRate(lento?.5:1)};
+  $('lento').onclick=function(){lento=!lento;this.setAttribute('aria-pressed',lento);if(pronto&&!seguro)player.setPlaybackRate(lento?.5:1)};
+  $('segurar').onclick=function(){
+    if(seguro){soltarImagem();if(pronto)player.playVideo()}
+    else segurarEm(pronto&&atual===est.pix.aula.id&&player.getCurrentTime()||est.pix.t);
+  };
   $('feito').onclick=function(){
     var k=est.pix.k;if(feitos[k])delete feitos[k];else feitos[k]=1;
     try{localStorage.setItem('pixel-certo-pixels',JSON.stringify(feitos))}catch(e){}
